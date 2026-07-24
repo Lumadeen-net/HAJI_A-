@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // User documents: only the authenticated user can read or write their own document.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Application config documents are read-only in the client.
+    match /appConfig/{configId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Deny access to all other documents by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
